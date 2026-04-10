@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise Library | GLADIATOR</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--accent:#ff7a18;
+--accent-strong:#ffb347;
+--panel:#111;
+--text:#fff;
+--text-muted:#aaa;
+--line:#222;
+}
+
+/* ===== BODY ===== */
+body{
+margin:0;
+font-family:"Lexend",sans-serif;
+background:#0a0a0a;
+color:#fff;
+}
+
+/* ===== GRID ===== */
+.exercise-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+gap:20px;
+padding:30px;
+}
+
+/* ===== CARD ===== */
+.program-card{
+border-radius:22px;
+overflow:hidden;
+background:#151515;
+transition:0.3s;
+}
+
+.program-card:hover{
+transform:translateY(-6px);
+box-shadow:0 20px 40px rgba(0,0,0,0.5);
+}
+
+.card-media{
+min-height:220px;
+background-size:cover;
+background-position:center;
+display:flex;
+justify-content:space-between;
+padding:15px;
+transition:0.4s;
+}
+
+.program-card:hover .card-media{
+transform:scale(1.05);
+}
+
+/* badges */
+.badges span{
+background:rgba(0,0,0,0.6);
+padding:6px 10px;
+border-radius:20px;
+font-size:12px;
+margin-right:5px;
+}
+
+/* heart button */
+.save{
+background:rgba(0,0,0,0.6);
+border:none;
+border-radius:50%;
+width:40px;
+height:40px;
+color:#fff;
+cursor:pointer;
+}
+
+.save.on{
+background:var(--accent);
+}
+
+/* ===== CONTENT ===== */
+.card-copy{
+padding:20px;
+}
+
+.card-copy h3{
+margin:0;
+font-family:"Bebas Neue";
+font-size:28px;
+}
+
+.meta{
+margin:10px 0;
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.meta span{
+background:#222;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
+}
+
+/* buttons */
+.btn{
+background:var(--accent);
+border:none;
+padding:10px 15px;
+border-radius:20px;
+cursor:pointer;
+color:#000;
+font-weight:bold;
+}
+
+.btn-ghost{
+background:transparent;
+border:1px solid #444;
+color:#fff;
+}
+
+/* ===== MODAL ===== */
+.modal{
+position:fixed;
+top:0;
+left:0;
+right:0;
+bottom:0;
+background:rgba(0,0,0,0.8);
+display:none;
+align-items:center;
+justify-content:center;
+}
+
+.modal.active{
+display:flex;
+}
+
+.modal-box{
+background:#111;
+border-radius:20px;
+max-width:800px;
+width:90%;
+overflow:hidden;
+}
+
+.modal-img{
+height:300px;
+background-size:cover;
+background-position:center;
+}
+
+.modal-content{
+padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="exercise-grid" id="cards"></div>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<div class="modal-img" id="modalImg"></div>
+<div class="modal-content">
+<h2 id="modalTitle"></h2>
+<p id="modalDesc"></p>
+<button onclick="closeModal()" class="btn">Close</button>
+</div>
+</div>
+</div>
+
+<script>
+const imageMap={
+'Barbell Bench Press':'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1200&q=80',
+'Barbell Squat':'https://images.unsplash.com/photo-1599058917765-a780eda07a3e?auto=format&fit=crop&w=1200&q=80',
+'Deadlift':'https://images.unsplash.com/photo-1594737625785-cb06c7d9c0a3e?auto=format&fit=crop&w=1200&q=80',
+'Shoulder Press':'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1200&q=80',
+'Pull-Up':'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1200&q=80',
+'Hanging Leg Raise':'https://images.unsplash.com/photo-1691916163622-c39c4307f6a5?q=80&w=765&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+};
+
+const exercises=[
+{
+id:1,
+name:'Barbell Bench Press',
+muscle:'Chest',
+difficulty:'Intermediate',
+equipment:'Barbell',
+description:'Build chest power and strength.'
+},
+{
+id:2,
+name:'Barbell Squat',
+muscle:'Legs',
+difficulty:'Advanced',
+equipment:'Barbell',
+description:'Ultimate lower body builder.'
+},
+{
+id:3,
+name:'Pull-Up',
+muscle:'Back',
+difficulty:'Advanced',
+equipment:'Bar',
+description:'Bodyweight back exercise.'
+}
+];
+
+const cards=document.getElementById('cards');
+const modal=document.getElementById('modal');
+
+function visual(name){
+return `linear-gradient(rgba(0,0,0,0.3),rgba(0,0,0,0.6)), url("${imageMap[name]}")`;
+}
+
+function render(){
+cards.innerHTML=exercises.map(e=>`
+<div class="program-card">
+<div class="card-media" style="background-image:${visual(e.name)}">
+<div class="badges">
+<span>${e.muscle}</span>
+<span>${e.difficulty}</span>
+</div>
+<button class="save">❤</button>
+</div>
+
+<div class="card-copy">
+<h3>${e.name}</h3>
+<p>${e.description}</p>
+
+<div class="meta">
+<span>${e.equipment}</span>
+</div>
+
+<button class="btn" onclick="openModal(${e.id})">View</button>
+</div>
+</div>
+`).join('');
+}
+
+function openModal(id){
+const e=exercises.find(x=>x.id===id);
+modal.classList.add('active');
+
+document.getElementById('modalTitle').innerText=e.name;
+document.getElementById('modalDesc').innerText=e.description;
+document.getElementById('modalImg').style.backgroundImage=visual(e.name);
+}
+
+function closeModal(){
+modal.classList.remove('active');
+}
+
+render();
+</script>
+
+</body>
+</html>
